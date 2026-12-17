@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>آکادمی سما</title>
+
+    <!-- PWA identity is isolated to the single /ai.html app page on parlagene.ir. -->
+    <meta name="application-name" content="آکادمی سما">
+    <meta name="theme-color" content="#E4E9F4">
+    <meta name="description" content="پلتفرم جامع آموزش مجازی مدارس سما شبستر - ورود سریع به کلاس آنلاین">
+    <meta name="msapplication-TileColor" content="#F7197C">
+    <meta name="msapplication-TileImage" content="/ai/ap-icon-192.png?v=2.2.2">
+    <link rel="apple-touch-icon" sizes="180x180" href="/ai/ap-apple-touch-icon.png?v=2.2.2">
+    <link rel="icon" type="image/svg+xml" href="/ai/ap-icon.svg?v=2.2.2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/ai/ap-icon-192.png?v=2.2.2">
+    <link rel="icon" type="image/png" sizes="512x512" href="/ai/ap-icon-512.png?v=2.2.2">
+    <!-- The separate Whiteboard PWA manifest is intentionally linked only from /board-shortcut/. -->
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap">
+
+    <style>
+        /* ═══════════════════════════════════════════════════════════════
+           DESIGN TOKENS — UNCHANGED
+        ═══════════════════════════════════════════════════════════════ */
+        :root {
+            --pink1: #FF3D91;
+            --pink2: #F7197C;
+            --pink3: #D90A59;
+            --primary-color: #FF3D91;
+            --secondary-color: #FF3D91;
+            --accent-color: #2ec4d6;
+            --teal1: #2ec4d6;
+            --teal2: #0e6f8f;
+            --teal-shadow: #073b4c;
+            --bg-gradient: #E4E9F4;
+            --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .07));
+            --glass-border: rgba(255, 255, 255, .42);
+            --text-color: #1d2740;
+            --muted-color: #4a5675;
+        }
+
+        body, input, button, .name-input, .enter-btn, .app-subtitle, .toast {
+            font-family: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button { cursor: pointer; }
+        a { color: inherit; text-decoration: none; }
+
+        :focus-visible {
+            outline: 3px solid #ffd166;
+            outline-offset: 3px;
+        }
+
+        body {
+            font-family: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            overflow-x: hidden;
+            padding: 20px;
+            padding-top: max(20px, env(safe-area-inset-top));
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
+        }
+
+        /* ─── پنل شیشه‌ای ─────────────────────────────────────────── */
+        .app-container {
+            width: 100%;
+            max-width: 520px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(22px) saturate(170%);
+            -webkit-backdrop-filter: blur(22px) saturate(170%);
+            border-radius: 22px;
+            border: 1px solid var(--glass-border);
+            padding: 34px 24px 30px;
+            box-shadow:
+                0 24px 60px rgba(29, 39, 64, .30),
+                inset 0 2px 0 rgba(255, 255, 255, .6),
+                inset 0 -14px 30px rgba(255, 255, 255, .06);
+            animation: slideUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            z-index: -1;
+            opacity: 0.6;
+        }
+        .blob-1 { top: -50px; left: -50px; width: 150px; height: 150px; background: var(--secondary-color); }
+        .blob-2 { bottom: -50px; right: -50px; width: 150px; height: 150px; background: var(--accent-color); }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 30px;
+            perspective: 1000px;
+        }
+
+        .logo-3d {
+            display: inline-block;
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--pink2);
+            text-shadow:
+                1px 1px 0 #ccc,
+                2px 2px 0 #ccc,
+                3px 3px 0 #ccc,
+                4px 4px 0 #ccc,
+                6px 6px 10px rgba(0,0,0,0.2);
+            transform-style: preserve-3d;
+            animation: float 4s ease-in-out infinite;
+            margin-bottom: 10px;
+        }
+
+        .logo-icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: -10px;
+            filter: drop-shadow(5px 10px 10px rgba(217, 10, 89, .35));
+        }
+
+        .app-subtitle {
+            font-size: 13px;
+            color: var(--muted-color);
+            margin-top: 5px;
+            font-weight: 400;
+        }
+
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .profile-pic-wrapper {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffffff, #d9e3f2);
+            box-shadow:
+                0 12px 18px rgba(29, 39, 64, .30),
+                inset 0 2px 0 #fff,
+                inset 0 -3px 6px rgba(29, 39, 64, .14);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+            overflow: hidden;
+            border: 4px solid white;
+        }
+
+        .profile-pic-wrapper:hover { transform: scale(1.05); }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .profile-placeholder {
+            font-size: 3rem;
+            color: #b2bec3;
+        }
+
+        .upload-icon {
+            position: absolute;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 0.8rem;
+            padding: 5px 0;
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        .profile-pic-wrapper:hover .upload-icon { opacity: 1; }
+
+        .name-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-color);
+            width: 80%;
+            max-width: 360px;
+            padding: 5px;
+            transition: 0.3s;
+        }
+        .name-input:focus {
+            border-bottom: 2px solid var(--pink1);
+            box-shadow: 0 0 0 3px rgba(255, 61, 145, .28);
+        }
+
+        /* ─── دکمهٔ اصلی ──────────────────────────────────────────── */
+        .enter-btn {
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
+            padding: 18px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--pink1), var(--pink2) 55%, var(--pink3));
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: .02em;
+            cursor: pointer;
+            box-shadow:
+                0 .3em 0 #8f0638,
+                0 .7em 1.4em rgba(217, 10, 89, .45),
+                inset 0 1px 0 rgba(255, 255, 255, .35);
+            position: relative;
+            overflow: hidden;
+            transition: transform .12s, box-shadow .12s, filter .2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .enter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.5s;
+        }
+
+        .enter-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            filter: brightness(1.07);
+        }
+        .enter-btn:hover:not(:disabled)::before { left: 100%; }
+        .enter-btn:active:not(:disabled) {
+            transform: translateY(.25em);
+            box-shadow:
+                0 .05em 0 #8f0638,
+                0 .2em .6em rgba(217, 10, 89, .4);
+        }
+
+        .enter-btn.processing {
+            pointer-events: none;
+            background: linear-gradient(135deg, #2ec4d6 0%, #0e6f8f 100%);
+            animation: pulse-ring 1s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        .enter-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            background: linear-gradient(135deg, #b3bdd6 0%, #d5dcee 100%);
+            box-shadow: 0 4px 0 #b3bdd6, 0 8px 14px rgba(29, 39, 64, .15);
+            animation: none;
+            pointer-events: none;
+            color: #ffffff;
+        }
+        .enter-btn:disabled::before { display: none; }
+
+        .enter-btn.ready:not(:disabled):not(.processing) {
+            animation: readyGlow 2.8s ease-in-out infinite;
+        }
+        @keyframes readyGlow {
+            0%, 100% {
+                box-shadow:
+                    0 .3em 0 #8f0638,
+                    0 .7em 1.4em rgba(217, 10, 89, .45),
+                    inset 0 1px 0 rgba(255, 255, 255, .35);
+            }
+            50% {
+                box-shadow:
+                    0 .3em 0 #8f0638,
+                    0 .7em 1.7em rgba(217, 10, 89, .55),
+                    0 0 24px rgba(255, 61, 145, .35),
+                    inset 0 1px 0 rgba(255, 255, 255, .35);
+            }
+        }
+
+        @keyframes pulse-ring {
+            0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(46, 196, 214, 0.7); }
+            70%  { transform: scale(1);    box-shadow: 0 0 0 10px rgba(46, 196, 214, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(46, 196, 214, 0); }
+        }
+
+        .footer {
+            margin-top: 26px;
+            text-align: center;
+            font-size: 13px;
+            color: #6b7794;
+            font-style: normal;
+        }
+        .footer p {
+            font-style: normal;
+            font-weight: 400;
+            line-height: 1.9;
+        }
+
+        @keyframes float {
+            0%   { transform: translateY(0px) rotateX(0deg); }
+            50%  { transform: translateY(-10px) rotateX(5deg); }
+            100% { transform: translateY(0px) rotateX(0deg); }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to   { transform: translateY(0);   opacity: 1; }
+        }
+
+        @media (max-width: 480px) {
+            body { align-items: flex-start; padding: 0; }
+            .app-container {
+                border-radius: 0;
+                min-height: 100vh;
+                border: none;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+        }
+
+        /* ─── قلب ─────────────────────────────────────────────────── */
+        #heartLinkChanger {
+            color: #e74c3c;
+            cursor: pointer;
+            display: inline-block;
+            transition: transform 0.15s ease, filter 0.15s ease;
+            font-size: 1.2em;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            vertical-align: middle;
+        }
+        #heartLinkChanger:hover  { transform: scale(1.18); filter: drop-shadow(0 0 6px rgba(231,76,60,0.55)); }
+        #heartLinkChanger:active { transform: scale(0.92); }
+        #heartLinkChanger.pulse  { animation: heartPulse 0.45s ease-out; }
+        #heartLinkChanger.shake  { animation: heartShake 0.5s ease-out; }
+
+        @keyframes heartPulse {
+            0%   { transform: scale(1);    filter: drop-shadow(0 0 0 rgba(231,76,60,0)); }
+            40%  { transform: scale(1.55); filter: drop-shadow(0 0 12px rgba(231,76,60,0.8)); }
+            100% { transform: scale(1);    filter: drop-shadow(0 0 0 rgba(231,76,60,0)); }
+        }
+        @keyframes heartShake {
+            0%, 100% { transform: translateX(0); }
+            20%      { transform: translateX(-6px); }
+            60%      { transform: translateX(6px); }
+        }
+
+        /* ─── Toast ───────────────────────────────────────────────── */
+        .toast {
+            position: fixed;
+            bottom: max(24px, env(safe-area-inset-bottom, 0px) + 16px);
+            left: 50%;
+            transform: translateX(-50%) translateY(calc(100% + 60px));
+            padding: 14px 22px;
+            border-radius: 16px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #fff;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.3s ease;
+            z-index: 1000;
+            pointer-events: none;
+            direction: rtl;
+            max-width: min(420px, calc(100% - 32px));
+            text-align: right;
+            cursor: pointer;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+        .toast.error {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            box-shadow: 0 12px 30px rgba(238, 90, 90, 0.45);
+        }
+        .toast.success {
+            background: linear-gradient(135deg, #00b894 0%, #00a085 100%);
+            box-shadow: 0 12px 30px rgba(0, 184, 148, 0.45);
+        }
+        .toast.warning {
+            background: linear-gradient(135deg, #ffb347 0%, #f59e0b 100%);
+            box-shadow: 0 12px 30px rgba(245, 158, 11, .45);
+        }
+        .toast-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           انتخابگر دبیران — دکمهٔ گلس با منوی آکاردئونی متحرک
+        ═══════════════════════════════════════════════════════════════ */
+        .teacher-select {
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto 16px;
+            position: relative;
+        }
+
+        .ts-trigger {
+            width: 100%;
+            padding: 12px 16px 12px 14px;
+            border: 1.5px solid rgba(255, 255, 255, .65);
+            border-radius: 16px;
+            background: linear-gradient(150deg, rgba(255, 255, 255, .58), rgba(255, 255, 255, .22));
+            backdrop-filter: blur(16px) saturate(160%);
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            box-shadow:
+                0 6px 16px rgba(29, 39, 64, .10),
+                inset 0 2px 0 rgba(255, 255, 255, .6);
+            transition:
+                transform .22s cubic-bezier(.34, 1.56, .64, 1),
+                box-shadow .22s ease,
+                border-color .22s ease,
+                background .35s ease,
+                color .3s ease;
+            position: relative;
+            overflow: hidden;
+            text-align: right;
+        }
+
+        .ts-trigger::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent);
+            transition: left .65s ease;
+            pointer-events: none;
+        }
+        .ts-trigger:hover::before { left: 100%; }
+
+        .ts-trigger:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 61, 145, .45);
+            box-shadow:
+                0 10px 22px rgba(217, 10, 89, .16),
+                inset 0 2px 0 rgba(255, 255, 255, .7);
+        }
+
+        .ts-trigger:active {
+            transform: translateY(0) scale(.99);
+        }
+
+        .ts-trigger.is-open {
+            border-color: var(--pink1);
+            box-shadow:
+                0 0 0 3px rgba(255, 61, 145, .15),
+                0 10px 22px rgba(217, 10, 89, .18),
+                inset 0 2px 0 rgba(255, 255, 255, .7);
+        }
+
+        .ts-trigger.has-selection {
+            background: linear-gradient(135deg, #2ec4d6 0%, #0e6f8f 100%);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, .40);
+            box-shadow:
+                0 .25em 0 #073b4c,
+                0 .55em 1.2em rgba(14, 111, 143, .50),
+                inset 0 1px 0 rgba(255, 255, 255, .40);
+            animation: tealGlow 2.6s ease-in-out infinite;
+        }
+        .ts-trigger.has-selection::before {
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .35), transparent);
+        }
+        .ts-trigger.has-selection:hover {
+            filter: brightness(1.07);
+            border-color: rgba(255, 255, 255, .55);
+            box-shadow:
+                0 .25em 0 #073b4c,
+                0 .8em 1.5em rgba(14, 111, 143, .60),
+                0 0 22px rgba(46, 196, 214, .40),
+                inset 0 1px 0 rgba(255, 255, 255, .45);
+        }
+        .ts-trigger.has-selection.is-open {
+            border-color: rgba(255, 255, 255, .55);
+            box-shadow:
+                0 0 0 3px rgba(46, 196, 214, .30),
+                0 .25em 0 #073b4c,
+                0 .55em 1.2em rgba(14, 111, 143, .50),
+                inset 0 1px 0 rgba(255, 255, 255, .40);
+        }
+
+        @keyframes tealGlow {
+            0%, 100% {
+                box-shadow:
+                    0 .25em 0 #073b4c,
+                    0 .55em 1.2em rgba(14, 111, 143, .50),
+                    inset 0 1px 0 rgba(255, 255, 255, .40);
+            }
+            50% {
+                box-shadow:
+                    0 .25em 0 #073b4c,
+                    0 .7em 1.5em rgba(14, 111, 143, .60),
+                    0 0 20px rgba(46, 196, 214, .35),
+                    inset 0 1px 0 rgba(255, 255, 255, .40);
+            }
+        }
+
+        .ts-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(145deg, var(--pink1), var(--pink3));
+            color: #fff;
+            box-shadow:
+                0 4px 8px rgba(217, 10, 89, .35),
+                inset 0 1px 0 rgba(255, 255, 255, .4);
+            flex-shrink: 0;
+            transition: all .3s ease;
+        }
+        .ts-trigger.has-selection .ts-icon {
+            background: rgba(255, 255, 255, .25);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, .5),
+                0 2px 6px rgba(0, 0, 0, .15);
+        }
+
+        .ts-label {
+            flex: 1;
+            min-width: 0;
+            text-align: right;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            letter-spacing: .01em;
+        }
+
+        .ts-count {
+            flex-shrink: 0;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--pink2);
+            background: rgba(255, 61, 145, .12);
+            border: 1px solid rgba(255, 61, 145, .25);
+            border-radius: 999px;
+            padding: 3px 9px;
+            white-space: nowrap;
+            transition: all .25s ease;
+        }
+        .ts-trigger.has-selection .ts-count { display: none; }
+
+        .ts-arrow {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 61, 145, .12);
+            color: var(--pink2);
+            transition:
+                transform .35s cubic-bezier(.34, 1.56, .64, 1),
+                background .22s ease,
+                color .3s ease;
+        }
+        .ts-trigger:hover .ts-arrow {
+            background: rgba(255, 61, 145, .22);
+        }
+        .ts-trigger.is-open .ts-arrow {
+            transform: rotate(180deg);
+            background: rgba(255, 61, 145, .3);
+        }
+        .ts-trigger.has-selection .ts-arrow {
+            background: rgba(255, 255, 255, .25);
+            color: #fff;
+        }
+        .ts-trigger.has-selection.is-open .ts-arrow {
+            background: rgba(255, 255, 255, .40);
+        }
+
+        .ts-menu {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows .42s cubic-bezier(.4, 0, .2, 1);
+        }
+        .ts-menu.is-open { grid-template-rows: 1fr; }
+        .ts-menu-inner { overflow: hidden; min-height: 0; }
+
+        .tp-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: min(46vh, 300px);
+            padding: 8px;
+            margin-top: 10px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 18px;
+            background: linear-gradient(150deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .38));
+            backdrop-filter: blur(20px) saturate(170%);
+            -webkit-backdrop-filter: blur(20px) saturate(170%);
+            border: 1px solid rgba(255, 255, 255, .65);
+            box-shadow:
+                0 16px 34px rgba(29, 39, 64, .18),
+                inset 0 2px 0 rgba(255, 255, 255, .6);
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 61, 145, .45) transparent;
+            opacity: 0;
+            transform: translateY(-8px);
+            transition: opacity .3s ease, transform .42s cubic-bezier(.34, 1.56, .64, 1);
+        }
+        .ts-menu.is-open .tp-list {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: .06s;
+        }
+
+        .tp-list::-webkit-scrollbar { width: 8px; }
+        .tp-list::-webkit-scrollbar-track { background: transparent; }
+        .tp-list::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(255, 61, 145, .55), rgba(217, 10, 89, .45));
+            border-radius: 999px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+        .tp-list::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, rgba(255, 61, 145, .85), rgba(217, 10, 89, .7));
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        .tp-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            min-height: 54px;
+            flex: 0 0 auto;
+            padding: 12px 16px;
+            line-height: 1.7;
+            border: 1px solid rgba(255, 255, 255, .65);
+            border-radius: 13px;
+            background: linear-gradient(150deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .5));
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 14.5px;
+            font-weight: 700;
+            text-align: right;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 2px 6px rgba(29, 39, 64, .08);
+            transition: transform .16s ease, box-shadow .16s ease, background .18s ease,
+                border-color .18s ease, color .18s ease, filter .18s ease;
+        }
+
+        .tp-item:hover {
+            background: linear-gradient(150deg, #ffffff, rgba(255, 255, 255, .72));
+            border-color: rgba(255, 61, 145, .45);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(217, 10, 89, .16);
+        }
+
+        .tp-item:active { transform: translateY(0) scale(.985); }
+
+        .tp-item.is-selected {
+            background: linear-gradient(135deg, var(--pink1), var(--pink2) 55%, var(--pink3));
+            border-color: rgba(255, 255, 255, .35);
+            color: #fff;
+            box-shadow:
+                0 4px 0 #8f0638,
+                0 12px 22px rgba(217, 10, 89, .4),
+                inset 0 1px 0 rgba(255, 255, 255, .35);
+            animation: tpPop .32s cubic-bezier(.34, 1.56, .64, 1);
+        }
+
+        .tp-item.is-selected:hover {
+            filter: brightness(1.06);
+            transform: translateY(-2px);
+            box-shadow:
+                0 4px 0 #8f0638,
+                0 14px 26px rgba(217, 10, 89, .48),
+                inset 0 1px 0 rgba(255, 255, 255, .35);
+        }
+
+        @keyframes tpPop {
+            0%   { transform: scale(.97); }
+            60%  { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .tp-name {
+            display: block;
+            flex: 1 1 auto;
+            min-width: 0;
+            line-height: 1.8;
+            padding-block: 2px;
+            overflow-wrap: anywhere;
+            unicode-bidi: plaintext;
+        }
+
+        .tp-check {
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 900;
+            background: rgba(255, 255, 255, .25);
+            color: #fff;
+            opacity: 0;
+            transform: scale(.4);
+            transition: opacity .2s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1);
+        }
+
+        .tp-item.is-selected .tp-check { opacity: 1; transform: scale(1); }
+
+        .tp-status {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 108px;
+            padding: 18px 12px;
+            text-align: center;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--muted-color);
+            line-height: 2;
+        }
+
+        .tp-status.is-loading { animation: tpPulse 1.4s ease-in-out infinite; }
+        .tp-status.is-error { color: var(--pink3); font-weight: 700; }
+        .tp-status-icon { font-size: 1.6rem; line-height: 1; }
+
+        @keyframes tpPulse {
+            0%, 100% { opacity: 1; }
+            50%      { opacity: .55; }
+        }
+
+        .tp-retry {
+            margin-top: 6px;
+            padding: 9px 24px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--pink1), var(--pink2) 55%, var(--pink3));
+            color: #fff;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #8f0638, 0 8px 16px rgba(217, 10, 89, .35);
+            transition: transform .12s ease, filter .2s ease, box-shadow .12s ease;
+        }
+
+        .tp-retry:hover { transform: translateY(-1px); filter: brightness(1.07); }
+        .tp-retry:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #8f0638, 0 4px 8px rgba(217, 10, 89, .3);
+        }
+
+        @media (max-width: 480px) {
+            .tp-list { max-height: min(40vh, 280px); }
+            .tp-item { min-height: 56px; padding: 13px 14px; }
+            .ts-trigger { padding: 11px 14px 11px 12px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+            .ts-menu { transition: none; }
+        }
+    
+    /* Whiteboard launcher: isolated UI layer; does not alter Sama app layout. */
+    #samaBoardLauncher, #samaBoardOverlay, #samaBoardOverlay * { box-sizing: border-box; }
+    #samaBoardLauncher {
+      position: fixed; z-index: 2147483000; left: max(16px, env(safe-area-inset-left));
+      bottom: max(22px, env(safe-area-inset-bottom)); width: 66px; height: 66px;
+      border: 1px solid rgba(255,255,255,.82); border-radius: 22px; padding: 0;
+      display: grid; place-items: center; cursor: pointer; color: #fff;
+      background: linear-gradient(145deg,#FF3D91 0%,#F7197C 55%,#D90A59 100%);
+      box-shadow: 0 7px 0 #990844, 0 15px 32px rgba(217,10,89,.34), inset 0 1px 0 rgba(255,255,255,.55);
+      -webkit-tap-highlight-color: transparent; transform: translateZ(0);
+      transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
+    }
+    #samaBoardLauncher:hover { transform: translateY(-4px) rotate(-2deg); filter: brightness(1.06); }
+    #samaBoardLauncher:active { transform: translateY(3px) scale(.97); box-shadow: 0 3px 0 #990844, 0 8px 18px rgba(217,10,89,.25); }
+    #samaBoardLauncher svg { width: 36px; height: 36px; filter: drop-shadow(0 2px 3px rgba(80,0,35,.18)); }
+    #samaBoardLauncher .sama-board-launcher-label {
+      position: absolute; left: 76px; white-space: nowrap; direction: rtl; top: 50%; transform: translateY(-50%);
+      padding: 7px 12px; border: 1px solid rgba(255,255,255,.72); border-radius: 12px;
+      color: #39445f; background: rgba(255,255,255,.86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      font: 800 11px/1.5 Vazirmatn,Tahoma,sans-serif; box-shadow: 0 6px 20px rgba(29,39,64,.14);
+      pointer-events: none; opacity: 0; transition: opacity .2s ease;
+    }
+    #samaBoardLauncher:hover .sama-board-launcher-label, #samaBoardLauncher:focus-visible .sama-board-launcher-label { opacity: 1; }
+    /* ── Exact-size 3D tile: the back face occupies the front face's box with no extra card. ── */
+    .sama-flip-scene {
+      --sama-flip-ms: 900ms; --sama-flip-ease: cubic-bezier(.45,.05,.3,1);
+      width: 100%; max-width: 520px; position: relative;
+      perspective: 2000px; perspective-origin: 50% 50%;
+    }
+    .sama-flip-lift { position: relative; width: 100%; transform-style: preserve-3d; }
+    .sama-flip-card {
+      position: relative; width: 100%; transform-style: preserve-3d;
+      transition: transform var(--sama-flip-ms) var(--sama-flip-ease);
+    }
+    .sama-flip-scene.is-flipped .sama-flip-card { transform: rotateY(180deg); }
+    .sama-flip-lift.is-flipping { will-change: transform; animation: samaFlipLift var(--sama-flip-ms) var(--sama-flip-ease) both; }
+    .sama-flip-lift.is-flipping .sama-flip-card { will-change: transform; }
+    .sama-flip-front, .sama-flip-back {
+      box-sizing: border-box; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+      border-radius: 22px;
+    }
+    .sama-flip-front { position: relative; width: 100%; }
+    .sama-flip-back {
+      position: absolute; inset: 0; width: auto; height: auto;
+      min-width: 0; min-height: 0; max-width: none; max-height: none;
+      margin: 0; padding: 0; overflow: hidden; transform: rotateY(180deg);
+      border: 0 !important; background: transparent !important; box-shadow: none !important;
+      backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .sama-flip-back::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+    /* Subtle lighting only; it adds no border, panel, padding, or extra dimensions. */
+    .sama-flip-front::after, .sama-flip-back::after {
+      content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit;
+      pointer-events: none; opacity: 0;
+      background: linear-gradient(100deg, rgba(10,18,40,.55) 0%, rgba(10,18,40,.14) 55%, rgba(255,255,255,.22) 100%);
+    }
+    .sama-flip-lift.is-flipping .sama-flip-front::after,
+    .sama-flip-lift.is-flipping .sama-flip-back::after { animation: samaFlipShade var(--sama-flip-ms) ease-in-out both; }
+    @keyframes samaFlipLift {
+      0%   { transform: translateZ(0) rotateX(0deg); }
+      50%  { transform: translateZ(-170px) rotateX(3deg); }
+      100% { transform: translateZ(0) rotateX(0deg); }
+    }
+    @keyframes samaFlipShade { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
+    #samaBoardOverlay .sama-board-dialog {
+      display: block; position: absolute; inset: 0;
+      width: auto; height: auto; min-width: 0; min-height: 0;
+      margin: 0; padding: 0; border: 0; border-radius: inherit;
+      overflow: hidden; background: transparent; box-shadow: none;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    #samaBoardOverlay .sama-board-dialog::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+    #samaBoardOverlay iframe {
+      display: block; position: absolute; inset: 0;
+      width: 100%; height: 100%; min-width: 0; min-height: 0;
+      margin: 0; padding: 0; border: 0; background: #E4E9F4;
+      overflow: hidden; overscroll-behavior: none;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    #samaBoardOverlay iframe::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+    @media(max-width:600px) {
+      #samaBoardLauncher { width:60px;height:60px;border-radius:20px;left:max(12px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom)); }
+      #samaBoardLauncher svg { width:33px;height:33px; }
+    }
+    @media(max-width:480px) {
+      .sama-flip-front, .sama-flip-back { border-radius: 0; }
+      #samaBoardOverlay { border: 0; }
+      #samaBoardOverlay .sama-board-dialog { border: 0; }
+    }
+    @media(prefers-reduced-motion:reduce) { #samaBoardLauncher,#samaBoardOverlay,#samaBoardOverlay * { transition:none!important; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="sama-flip-scene" id="samaFlipScene">
+    <div class="sama-flip-lift" id="samaFlipLift">
+    <div class="sama-flip-card">
+    <div class="sama-flip-front" id="samaFlipFront">
+    <div class="app-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+
+        <header class="logo-section">
+            <span class="logo-icon">🎓</span>
+            <div class="logo-3d">آکادمی سما</div>
+            <p class="app-subtitle">پلتفرم جامع آموزش مجازی مدارس سما شبستر</p>
+        </header>
+
+        <div class="profile-section">
+            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+            <div class="profile-pic-wrapper" onclick="document.getElementById('fileInput').click()">
+                <div id="placeholderIcon" class="profile-placeholder" style="display: none;">👤</div>
+                <img id="profileImage" class="profile-img" src="/ai/ap-profile.webp" alt="تصویر پروفایل" decoding="async" style="display: block;">
+                <div class="upload-icon">تغییر عکس</div>
+            </div>
+            <input type="text" id="studentNameInput" class="name-input" autocomplete="off">
+        </div>
+
+        <section class="teacher-select" id="teacherSelect" aria-label="انتخاب دبیر">
+            <button class="ts-trigger" id="tsTrigger" type="button"
+                    aria-expanded="false" aria-controls="tsMenu">
+                <span class="ts-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                        <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+                    </svg>
+                </span>
+                <span class="ts-label" id="tsLabel">انتخاب دبیر</span>
+                <span class="ts-count" id="tpCount" hidden></span>
+                <span class="ts-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
+                         stroke="currentColor" stroke-width="2.6"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </span>
+            </button>
+
+            <div class="ts-menu" id="tsMenu">
+                <div class="ts-menu-inner">
+                    <div class="tp-list" id="tpList" aria-label="فهرست دبیران">
+                        <div class="tp-status is-loading">
+                            <span class="tp-status-icon" aria-hidden="true">⏳</span>
+                            <span>در حال دریافت وضعیت کلاس‌ها…</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <button class="enter-btn" id="enterBtn" disabled onclick="enterClass()">
+            <span id="enterBtnText">در انتظار شروع کلاس...</span>
+            <span id="enterBtnIcon" style="font-size: 1.4rem;">⏳</span>
+        </button>
+
+        <div class="footer">
+            <p>طراحی شده با <span id="heartLinkChanger" title="تنظیم لینک کلاس" style="display: none;">❤️</span> برای آینده‌سازان ایران</p>
+            <p style="margin-top: 5px;">محمد آخوندی مخترع و پژوهشگر هوش مصنوعی</p>
+        </div>
+    </div>
+
+    </div><!-- /.sama-flip-front -->
+        <section class="sama-flip-back" id="samaBoardOverlay" aria-hidden="true" inert>
+          <div class="sama-board-dialog" role="region" aria-label="وایت‌برد">
+            <iframe id="samaBoardFrame" title="صفحه انتخاب وایت‌برد" scrolling="no" allow="clipboard-read; clipboard-write; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+        </section>
+    </div><!-- /.sama-flip-card -->
+    </div><!-- /.sama-flip-lift -->
+    </div><!-- /.sama-flip-scene -->
+
+    <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+    <script>
+    // MQTT.js loader: try multiple independent CDNs. The broker connection itself
+    // remains WSS/TLS on port 443; browsers cannot use raw MQTT TCP sockets.
+    (function loadMqttLibrary() {
+      const sources = [
+        './vendor/mqtt.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/mqtt/4.3.7/mqtt.min.js',
+        'https://cdn.jsdelivr.net/npm/mqtt@4.3.7/dist/mqtt.min.js',
+        'https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js'
+      ];
+      let index = 0;
+      function next() {
+        if (window.mqtt || index >= sources.length) {
+          window.__samaMqttLibraryReady = !!window.mqtt;
+          window.__samaMqttLibrarySettled = true;
+          window.dispatchEvent(new Event('sama-mqtt-library-ready'));
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = sources[index++];
+        script.async = true;
+        let completed = false;
+        const timer = setTimeout(() => {
+          if (completed) return;
+          completed = true;
+          script.remove();
+          next();
+        }, 5000);
+        script.onload = () => {
+          if (completed) return;
+          completed = true;
+          clearTimeout(timer);
+          if (window.mqtt) {
+            window.__samaMqttLibraryReady = true;
+            window.__samaMqttLibrarySettled = true;
+            window.dispatchEvent(new Event('sama-mqtt-library-ready'));
+          } else next();
+        };
+        script.onerror = () => {
+          if (completed) return;
+          completed = true;
+          clearTimeout(timer);
+          next();
+        };
+        document.head.appendChild(script);
+      }
+      next();
+    })();
+  </script>
+    <script>
+        /* ═══════════════════════════════════════════════════════════════════
+           CONSTANTS
+        ═══════════════════════════════════════════════════════════════════ */
+        const MQTT_BROKER = 'wss://demo.tbmq.io:443/mqtt';
+        const STATE_TOPIC = 'sama-academy/meet-link/v1/200efb31638fa56e33191af60a302d259b40/teachers/state/v1';
+        const RECEIPT_TOPIC = 'sama-academy/meet-link/v1/200efb31638fa56e33191af60a302d259b40/teachers/receipts/v1';
+
+        const LS_KEY_AVATAR = 'userProfileImage';
+        const LS_KEY_TEACHER_CACHE = 'samaTeacherLinksCacheV1';
+        const TEACHER_CACHE_TTL_MS = 3 * 60 * 60 * 1000;
+        const DEFAULT_AVATAR = '/ai/ap-profile.webp';
+        const TOAST_DURATION_MS = 3500;
+        const APP_VERSION = 'sama-public-2.3.0';
+
+        const BALE_HOST = 'meet.bale.ai';
+        const BALE_PATH_PATTERN = /^\/i\/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)+$/;
+
+        /* ═══════════════════════════════════════════════════════════════════
+           STATE
+        ═══════════════════════════════════════════════════════════════════ */
+        let mqttClient = null;
+        let currentSnapshot = null;          // validated in-memory snapshot
+        let teacherMap = new Map();          // id -> { id, name, url, assignedAt, updatedAt }
+        let selectedTeacherId = null;        // only the ID is persisted in memory
+        let selectedTeacherName = '';
+        let isConnected = false;
+        let stateReady = false;
+        let lastAcceptedRevision = 0;
+        let teacherCacheExpiresAt = 0;
+        let teacherCacheExpiryTimer = null;
+        let clientInstanceId = 'cli_' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+        let toastTimer = null;
+        let navInProgress = false;
+        let pageWasHidden = false;
+        let lastReturnRecoveryAt = 0;
+
+        /* ═══════════════════════════════════════════════════════════════════
+           DOM
+        ═══════════════════════════════════════════════════════════════════ */
+        const $ = (id) => document.getElementById(id);
+
+        const tsTrigger = $('tsTrigger');
+        const tsLabel = $('tsLabel');
+        const tsMenu = $('tsMenu');
+        const tpList = $('tpList');
+        const tpCount = $('tpCount');
+        const enterBtn = $('enterBtn');
+        const enterBtnText = $('enterBtnText');
+        const enterBtnIcon = $('enterBtnIcon');
+        const toastEl = $('toast');
+        const fileInput = $('fileInput');
+        const profileImage = $('profileImage');
+        const placeholderIcon = $('placeholderIcon');
+        const heart = $('heartLinkChanger');
+
+        /* ═══════════════════════════════════════════════════════════════════
+           TOAST
+        ═══════════════════════════════════════════════════════════════════ */
+        function showToast(message, type = 'error') {
+            if (!toastEl) return;
+            clearTimeout(toastTimer);
+            toastEl.innerHTML = '';
+            const icon = document.createElement('span');
+            icon.className = 'toast-icon';
+            icon.textContent = type === 'success' ? '✓' : type === 'warning' ? '⚠' : '✕';
+            const msg = document.createElement('span');
+            msg.textContent = message;
+            toastEl.appendChild(icon);
+            toastEl.appendChild(msg);
+            toastEl.className = 'toast ' + type;
+            void toastEl.offsetWidth;
+            toastEl.classList.add('show');
+            toastTimer = setTimeout(() => toastEl.classList.remove('show'), TOAST_DURATION_MS);
+        }
+        if (toastEl) toastEl.addEventListener('click', () => toastEl.classList.remove('show'));
+
+        /* ═══════════════════════════════════════════════════════════════════
+           URL VALIDATION — identical to Python validator
+        ═══════════════════════════════════════════════════════════════════ */
+        function isValidBaleUrl(value) {
+            if (!value || typeof value !== 'string') return false;
+            try {
+                const u = new URL(value.trim());
+                if (u.protocol !== 'https:') return false;
+                if (u.hostname.toLowerCase() !== BALE_HOST) return false;
+                const path = u.pathname.replace(/\/+$/, '');
+                return BALE_PATH_PATTERN.test(path);
+            } catch { return false; }
+        }
+
+        function normalizeUrl(value) {
+            return typeof value === 'string' ? value.trim().replace(/\/+$/, '') : '';
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           SNAPSHOT VALIDATION
+        ═══════════════════════════════════════════════════════════════════ */
+        function validateSnapshot(raw) {
+            if (!raw || typeof raw !== 'object') return null;
+            if (raw.schemaVersion !== 1) return null;
+            if (raw.type !== 'teacher-link-state') return null;
+            if (!Number.isInteger(raw.revision) || raw.revision <= 0) return null;
+            if (typeof raw.snapshotId !== 'string' || !raw.snapshotId) return null;
+            if (typeof raw.updatedAt !== 'string') return null;
+            if (!Array.isArray(raw.teachers)) return null;
+
+            const seen = new Set();
+            const teachers = [];
+
+            for (const t of raw.teachers) {
+                if (!t || typeof t !== 'object') return null;
+                const id = String(t.id ?? '').trim();
+                const name = typeof t.name === 'string' ? t.name.trim() : '';
+                const url = normalizeUrl(t.url);
+                if (!id || !name) return null;
+                if (seen.has(id)) return null;
+                seen.add(id);
+
+                // Defense in depth: old retained snapshots may still contain
+                // imported teachers without assignments. Never display them.
+                if (!url) continue;
+                if (!isValidBaleUrl(url)) return null;
+
+                teachers.push({
+                    id,
+                    name,
+                    url,
+                    assignedAt: typeof t.assignedAt === 'string' ? t.assignedAt : '',
+                    updatedAt: typeof t.updatedAt === 'string' ? t.updatedAt : ''
+                });
+            }
+
+            return {
+                schemaVersion: 1,
+                type: 'teacher-link-state',
+                revision: raw.revision,
+                snapshotId: raw.snapshotId,
+                updatedAt: raw.updatedAt,
+                snapshotHash: typeof raw.snapshotHash === 'string' ? raw.snapshotHash : '',
+                teachers
+            };
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           LOCAL TEACHER CACHE — three-hour lifetime
+           The cache is only a fast first paint. MQTT remains the source of truth.
+        ═══════════════════════════════════════════════════════════════════ */
+        function buildTeacherMap(snapshot) {
+            const map = new Map();
+            for (const teacher of snapshot.teachers) map.set(teacher.id, teacher);
+            return map;
+        }
+
+        function clearTeacherCacheTimer() {
+            if (teacherCacheExpiryTimer) clearTimeout(teacherCacheExpiryTimer);
+            teacherCacheExpiryTimer = null;
+        }
+
+        function scheduleTeacherCacheExpiry() {
+            clearTeacherCacheTimer();
+            if (!teacherCacheExpiresAt) return;
+            const remaining = teacherCacheExpiresAt - Date.now();
+            if (remaining <= 0) {
+                expireTeacherCache();
+                return;
+            }
+            teacherCacheExpiryTimer = setTimeout(expireTeacherCache, remaining + 25);
+        }
+
+        function persistTeacherCache(snapshot) {
+            const savedAt = Date.now();
+            teacherCacheExpiresAt = savedAt + TEACHER_CACHE_TTL_MS;
+            try {
+                localStorage.setItem(LS_KEY_TEACHER_CACHE, JSON.stringify({
+                    schemaVersion: 1,
+                    savedAt,
+                    snapshot
+                }));
+            } catch (error) {
+                // The live session still works when storage is disabled/full.
+            }
+            scheduleTeacherCacheExpiry();
+        }
+
+        function restoreTeacherCache() {
+            let raw = null;
+            try {
+                const serialized = localStorage.getItem(LS_KEY_TEACHER_CACHE);
+                if (serialized) raw = JSON.parse(serialized);
+            } catch (error) {
+                try { localStorage.removeItem(LS_KEY_TEACHER_CACHE); } catch {}
+                return false;
+            }
+
+            if (!raw || raw.schemaVersion !== 1 || !Number.isFinite(raw.savedAt)) {
+                return false;
+            }
+
+            const age = Date.now() - raw.savedAt;
+            if (age < 0 || age >= TEACHER_CACHE_TTL_MS) {
+                try { localStorage.removeItem(LS_KEY_TEACHER_CACHE); } catch {}
+                return false;
+            }
+
+            const snapshot = validateSnapshot(raw.snapshot);
+            if (!snapshot) {
+                try { localStorage.removeItem(LS_KEY_TEACHER_CACHE); } catch {}
+                return false;
+            }
+
+            currentSnapshot = snapshot;
+            lastAcceptedRevision = snapshot.revision;
+            teacherMap = buildTeacherMap(snapshot);
+            stateReady = true;
+            teacherCacheExpiresAt = raw.savedAt + TEACHER_CACHE_TTL_MS;
+            renderTeacherList();
+            updateEnterButton();
+            scheduleTeacherCacheExpiry();
+            return true;
+        }
+
+        function ensureTeacherCacheFresh() {
+            if (teacherCacheExpiresAt && Date.now() >= teacherCacheExpiresAt) {
+                expireTeacherCache();
+            }
+            return stateReady;
+        }
+
+        function expireTeacherCache() {
+            if (!teacherCacheExpiresAt) return;
+            if (Date.now() < teacherCacheExpiresAt) {
+                scheduleTeacherCacheExpiry();
+                return;
+            }
+
+            clearTeacherCacheTimer();
+            teacherCacheExpiresAt = 0;
+            currentSnapshot = null;
+            lastAcceptedRevision = 0;
+            teacherMap = new Map();
+            stateReady = false;
+            clearSelection(true);
+            try { localStorage.removeItem(LS_KEY_TEACHER_CACHE); } catch {}
+            renderTeacherList();
+            updateEnterButton();
+
+            // Ask the already-connected broker for its latest retained state.
+            // No new websocket/TLS connection is created here.
+            if (mqttClient && mqttClient.connected) {
+                try { mqttClient.subscribe(STATE_TOPIC, { qos: 1 }); } catch {}
+            }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           APPLY SNAPSHOT — update only changed teacher rows
+        ═══════════════════════════════════════════════════════════════════ */
+        function applySnapshot(snapshot) {
+            if (!snapshot) return false;
+            if (snapshot.revision < lastAcceptedRevision) return false;
+
+            // A repeated retained packet with the same revision is a valid cache
+            // refresh only when its snapshot identity is unchanged.
+            if (snapshot.revision === lastAcceptedRevision && currentSnapshot) {
+                if (snapshot.snapshotId !== currentSnapshot.snapshotId) return false;
+                if (snapshot.snapshotHash && currentSnapshot.snapshotHash &&
+                    snapshot.snapshotHash !== currentSnapshot.snapshotHash) return false;
+            }
+
+            const previousSelected = selectedTeacherId;
+            currentSnapshot = snapshot;
+            lastAcceptedRevision = snapshot.revision;
+            teacherMap = buildTeacherMap(snapshot);
+
+            if (previousSelected && !teacherMap.has(previousSelected)) {
+                clearSelection(true);
+            } else if (previousSelected) {
+                const fresh = teacherMap.get(previousSelected);
+                if (fresh) {
+                    selectedTeacherName = fresh.name;
+                    tsLabel.textContent = fresh.name;
+                    tsTrigger.classList.add('has-selection');
+                }
+            }
+
+            stateReady = true;
+            // Refresh the expiry timestamp before clearing a removed selection;
+            // clearSelection also recalculates the button state.
+            persistTeacherCache(snapshot);
+            renderTeacherList();
+            updateEnterButton();
+            publishReceipt(snapshot);
+            return true;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           TEACHER LIST RENDERING — uses existing tpList DOM
+        ═══════════════════════════════════════════════════════════════════ */
+        function createTeacherListItem(teacher) {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'tp-item';
+            item.dataset.teacherId = teacher.id;
+            item.setAttribute('aria-pressed', 'false');
+
+            const name = document.createElement('span');
+            name.className = 'tp-name';
+            name.lang = 'fa';
+            name.setAttribute('dir', 'auto');
+            name.textContent = teacher.name;
+
+            const check = document.createElement('span');
+            check.className = 'tp-check';
+            check.setAttribute('aria-hidden', 'true');
+            check.textContent = '✓';
+
+            item.appendChild(name);
+            item.appendChild(check);
+            return item;
+        }
+
+        function renderTeacherList() {
+            if (!tpList) return;
+            const teachers = Array.from(teacherMap.values());
+
+            if (!teachers.length) {
+                tpList.querySelectorAll('.tp-item').forEach((item) => item.remove());
+                let status = tpList.querySelector('.tp-status');
+                if (!status) {
+                    status = document.createElement('div');
+                    tpList.appendChild(status);
+                }
+                status.className = stateReady ? 'tp-status' : 'tp-status is-loading';
+                status.replaceChildren();
+                const icon = document.createElement('span');
+                icon.className = 'tp-status-icon';
+                icon.setAttribute('aria-hidden', 'true');
+                icon.textContent = stateReady ? '📭' : '⏳';
+                const message = document.createElement('span');
+                message.textContent = stateReady
+                    ? 'در حال حاضر کلاس فعالی وجود ندارد.'
+                    : 'در حال دریافت وضعیت کلاس‌ها…';
+                status.append(icon, message);
+                tpCount.textContent = '';
+                tpCount.hidden = true;
+                return;
+            }
+
+            const existing = new Map();
+            tpList.querySelectorAll('.tp-item').forEach((item) => {
+                existing.set(item.dataset.teacherId, item);
+            });
+
+            const nextIds = new Set(teachers.map((teacher) => teacher.id));
+            tpList.querySelectorAll('.tp-status').forEach((status) => status.remove());
+            existing.forEach((item, id) => {
+                if (!nextIds.has(id)) item.remove();
+            });
+
+            teachers.forEach((teacher, index) => {
+                let item = existing.get(teacher.id);
+                if (!item) item = createTeacherListItem(teacher);
+
+                const name = item.querySelector('.tp-name');
+                if (name && name.textContent !== teacher.name) {
+                    name.textContent = teacher.name;
+                }
+
+                const isSelected = teacher.id === selectedTeacherId;
+                item.classList.toggle('is-selected', isSelected);
+                item.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+
+                // Move a row only when its order actually changed. Unchanged rows
+                // keep their DOM node, focus state and touch interaction intact.
+                const currentAtIndex = tpList.children[index] || null;
+                if (currentAtIndex !== item) {
+                    tpList.insertBefore(item, currentAtIndex);
+                }
+            });
+
+            tpCount.textContent = toFaDigits(teachers.length) + ' دبیر';
+            tpCount.hidden = false;
+        }
+
+        function toFaDigits(value) {
+            return String(value).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           TEACHER SELECTION — stores only the ID
+        ═══════════════════════════════════════════════════════════════════ */
+        function selectTeacher(id) {
+            const teacher = teacherMap.get(String(id));
+            if (!teacher) return;
+
+            selectedTeacherId = String(id);
+            selectedTeacherName = teacher.name;
+
+            tsLabel.textContent = teacher.name;
+            tsTrigger.classList.add('has-selection');
+
+            // Update selected styling without re-rendering the whole list.
+            tpList.querySelectorAll('.tp-item').forEach((el) => {
+                const isSelected = el.dataset.teacherId === selectedTeacherId;
+                el.classList.toggle('is-selected', isSelected);
+                el.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            });
+
+            closeTeacherMenu();
+            updateEnterButton();
+        }
+
+        function clearSelection(silent = false) {
+            selectedTeacherId = null;
+            selectedTeacherName = '';
+            tsLabel.textContent = 'انتخاب دبیر';
+            tsTrigger.classList.remove('has-selection');
+            tpList.querySelectorAll('.tp-item').forEach((el) => {
+                el.classList.remove('is-selected');
+                el.setAttribute('aria-pressed', 'false');
+            });
+            updateEnterButton();
+            if (!silent) showToast('انتخاب دبیر پاک شد.', 'warning');
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           ENTER BUTTON STATE
+        ═══════════════════════════════════════════════════════════════════ */
+        function updateEnterButton() {
+            if (!enterBtn) return;
+            const hasTeacher = !!selectedTeacherId;
+            const teacher = hasTeacher ? teacherMap.get(selectedTeacherId) : null;
+            const hasValidUrl = !!(teacher && isValidBaleUrl(teacher.url));
+            const ready = ensureTeacherCacheFresh() && hasTeacher && hasValidUrl;
+
+            enterBtn.classList.toggle('ready', ready);
+            enterBtn.disabled = !ready;
+
+            if (enterBtnText) {
+                enterBtnText.textContent = ready ? 'ورود به کلاس آنلاین' : 'در انتظار شروع کلاس...';
+            }
+            if (enterBtnIcon) {
+                enterBtnIcon.textContent = ready ? '' : '⏳';
+                enterBtnIcon.hidden = ready;
+            }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           MENU TOGGLE
+        ═══════════════════════════════════════════════════════════════════ */
+        function toggleTeacherMenu(force) {
+            if (!tsMenu || !tsTrigger) return;
+            const willOpen = force !== undefined ? !!force : !tsMenu.classList.contains('is-open');
+            tsMenu.classList.toggle('is-open', willOpen);
+            tsTrigger.classList.toggle('is-open', willOpen);
+            tsTrigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        }
+        function closeTeacherMenu() { toggleTeacherMenu(false); }
+
+        if (tsTrigger) {
+            tsTrigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!ensureTeacherCacheFresh()) {
+                    showToast('هنوز وضعیت کلاس‌ها دریافت نشده است.', 'warning');
+                    return;
+                }
+                toggleTeacherMenu();
+            });
+        }
+
+        document.addEventListener('click', (e) => {
+            const section = $('teacherSelect');
+            if (section && !section.contains(e.target)) closeTeacherMenu();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' || e.key === 'Esc') closeTeacherMenu();
+        });
+
+        if (tpList) {
+            tpList.addEventListener('click', (e) => {
+                if (!ensureTeacherCacheFresh()) return;
+                const item = e.target.closest('.tp-item');
+                if (item) selectTeacher(item.dataset.teacherId);
+            });
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           MQTT CONNECTION
+        ═══════════════════════════════════════════════════════════════════ */
+        function connectMqtt() {
+            if (!window.mqtt) {
+                showToast('کتابخانهٔ اتصال بارگذاری نشد. صفحه را دوباره باز کنید.', 'error');
+                return;
+            }
+            if (mqttClient) return;
+
+            try {
+                mqttClient = mqtt.connect(MQTT_BROKER, {
+                    clientId: 'sama_pub_' + Math.random().toString(16).slice(2, 12),
+                    clean: true,
+                    protocolVersion: 4,
+                    keepalive: 25,
+                    connectTimeout: 9000,
+                    reconnectPeriod: 2000,
+                    username: 'demo',
+                    password: ''
+                });
+            } catch (e) {
+                showToast('خطا در اتصال به سرور وضعیت.', 'error');
+                return;
+            }
+
+            mqttClient.on('connect', () => {
+                isConnected = true;
+                mqttClient.subscribe(STATE_TOPIC, { qos: 1 });
+                updateEnterButton();
+            });
+
+            mqttClient.on('message', (topic, payload, packet) => {
+                if (topic !== STATE_TOPIC) return;
+                handleStateMessage(payload);
+            });
+
+            mqttClient.on('offline', () => {
+                isConnected = false;
+                updateEnterButton();
+            });
+
+            mqttClient.on('close', () => {
+                isConnected = false;
+                updateEnterButton();
+            });
+
+            mqttClient.on('error', () => {
+                isConnected = false;
+                updateEnterButton();
+            });
+
+            mqttClient.on('reconnect', () => {
+                isConnected = false;
+                updateEnterButton();
+            });
+        }
+
+        function handleStateMessage(payload) {
+            let raw;
+            try {
+                raw = JSON.parse(payload.toString());
+            } catch { return; }
+
+            const snapshot = validateSnapshot(raw);
+            if (!snapshot) {
+                // Malformed or inconsistent complete snapshot — reject atomically.
+                return;
+            }
+
+            applySnapshot(snapshot);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           APPLICATION RECEIPT
+        ═══════════════════════════════════════════════════════════════════ */
+        function publishReceipt(snapshot) {
+            if (!mqttClient || !mqttClient.connected) return;
+            const receipt = {
+                schemaVersion: 1,
+                type: 'teacher-link-state-received',
+                revision: snapshot.revision,
+                snapshotId: snapshot.snapshotId,
+                snapshotHash: snapshot.snapshotHash,
+                clientInstanceId,
+                appVersion: APP_VERSION,
+                receivedAt: new Date().toISOString()
+            };
+            try {
+                mqttClient.publish(RECEIPT_TOPIC, JSON.stringify(receipt), { qos: 1, retain: false });
+            } catch { /* non-blocking */ }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           CLASS NAVIGATION — immediate, same-context navigation
+           MQTT updates the local cache in the background. Never hold a student
+           at the entry button for a second websocket subscribe/retained packet.
+        ═══════════════════════════════════════════════════════════════════ */
+        function enterClass() {
+            if (navInProgress) return;
+            if (!ensureTeacherCacheFresh()) {
+                showToast('فهرست کلاس‌ها منقضی شده است؛ در حال دریافت لینک‌های جدید هستیم.', 'warning');
+                updateEnterButton();
+                return;
+            }
+            if (!selectedTeacherId) {
+                showToast('ابتدا دبیر خود را انتخاب کنید.', 'warning');
+                return;
+            }
+
+            const teacher = teacherMap.get(String(selectedTeacherId));
+            if (!teacher || !isValidBaleUrl(teacher.url)) {
+                showToast('لینک کلاس این دبیر در حال حاضر معتبر نیست.', 'error');
+                clearSelection(true);
+                return;
+            }
+
+            navInProgress = true;
+            enterBtn.classList.add('processing');
+            enterBtnText.textContent = 'در حال انتقال…';
+
+            try {
+                // Keep navigation in the current browsing context. This is the
+                // most compatible route for Android WebView/in-app browsers and
+                // avoids popup blockers and browser-specific Chrome intents.
+                window.location.assign(teacher.url);
+            } catch (error) {
+                navInProgress = false;
+                enterBtn.classList.remove('processing');
+                updateEnterButton();
+                showToast('باز کردن لینک کلاس ناموفق بود. دوباره تلاش کنید.', 'error');
+            }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           RETURN FROM CLASS — recover Android/WebView back navigation
+           window.location.assign() leaves navInProgress=true while Bale is open.
+           When Android Back restores this document from BFCache, the original
+           navigation never reaches a finally block. Clear the lock immediately.
+        ═══════════════════════════════════════════════════════════════════ */
+        function recoverAfterClassReturn() {
+            const now = Date.now();
+            // pageshow, focus and visibilitychange may arrive together.
+            if (now - lastReturnRecoveryAt < 700) return;
+            lastReturnRecoveryAt = now;
+
+            navInProgress = false;
+            if (enterBtn) enterBtn.classList.remove('processing');
+            closeTeacherMenu();
+
+            // The local cache remains the instant UI source; MQTT refreshes it
+            // in the background. Expired cache is discarded by this validator.
+            const cacheUsable = ensureTeacherCacheFresh();
+            if (!cacheUsable) renderTeacherList();
+            updateEnterButton();
+
+            if (!window.mqtt) return;
+            if (!mqttClient || mqttClient.ended) {
+                mqttClient = null;
+                isConnected = false;
+                connectMqtt();
+                return;
+            }
+            if (mqttClient.connected) {
+                isConnected = true;
+                try {
+                    mqttClient.subscribe(STATE_TOPIC, { qos: 1 }, (error) => {
+                        if (error) {
+                            isConnected = false;
+                            updateEnterButton();
+                        }
+                    });
+                } catch {
+                    isConnected = false;
+                }
+            } else {
+                // MQTT.js reconnects automatically; never create a duplicate client.
+                isConnected = false;
+            }
+            updateEnterButton();
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           PROFILE IMAGE
+           - /ai/ap-profile.webp is the default for every visitor.
+           - A user-selected image is saved locally in this browser.
+           - A missing/corrupt saved image is discarded and falls back to default.
+        ═══════════════════════════════════════════════════════════════════ */
+        function showAvatarPlaceholder() {
+            if (profileImage) profileImage.style.display = 'none';
+            if (placeholderIcon) placeholderIcon.style.display = '';
+        }
+
+        function applyAvatar(src) {
+            if (!profileImage) return;
+            const requestedSrc = src || DEFAULT_AVATAR;
+            profileImage.style.display = 'none';
+
+            profileImage.onload = () => {
+                profileImage.style.display = 'block';
+                if (placeholderIcon) placeholderIcon.style.display = 'none';
+            };
+
+            profileImage.onerror = () => {
+                // A selected/stored image that disappeared or became invalid
+                // must be discarded; the shared default is then restored.
+                if (requestedSrc !== DEFAULT_AVATAR) {
+                    try { localStorage.removeItem(LS_KEY_AVATAR); } catch {}
+                    applyAvatar(DEFAULT_AVATAR);
+                    return;
+                }
+                // If the server's default image is also unavailable, avoid a
+                // broken-image icon and show the neutral placeholder instead.
+                showAvatarPlaceholder();
+            };
+
+            profileImage.src = requestedSrc;
+            if (profileImage.complete && profileImage.naturalWidth > 0) {
+                profileImage.style.display = 'block';
+                if (placeholderIcon) placeholderIcon.style.display = 'none';
+            }
+        }
+
+        function loadAvatar() {
+            let saved = null;
+            try { saved = localStorage.getItem(LS_KEY_AVATAR); } catch {}
+            applyAvatar(saved || DEFAULT_AVATAR);
+        }
+
+        if (fileInput) {
+            fileInput.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                if (!file) return;
+                if (!file.type || !file.type.startsWith('image/')) {
+                    showToast('لطفاً یک فایل تصویری معتبر انتخاب کنید.', 'warning');
+                    this.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const result = event.target && event.target.result;
+                    if (typeof result !== 'string' || !result.startsWith('data:image/')) {
+                        showToast('خواندن تصویر انتخاب‌شده ناموفق بود.', 'error');
+                        return;
+                    }
+                    applyAvatar(result);
+                    try {
+                        localStorage.setItem(LS_KEY_AVATAR, result);
+                    } catch {
+                        showToast('تصویر نمایش داده شد، اما فضای ذخیره‌سازی مرورگر کافی نیست.', 'warning');
+                    }
+                };
+                reader.onerror = () => showToast('خواندن فایل تصویر با خطا مواجه شد.', 'error');
+                reader.readAsDataURL(file);
+                this.value = '';
+            });
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           INITIALISATION
+        ═══════════════════════════════════════════════════════════════════ */
+        function init() {
+            // Heart and legacy link behaviour are disabled by design:
+            // per-teacher state is the only source of truth.
+            if (heart) heart.style.display = 'none';
+
+            loadAvatar();
+            if (!restoreTeacherCache()) renderTeacherList();
+            updateEnterButton();
+            if (window.mqtt) connectMqtt();
+            else if (window.__samaMqttLibrarySettled) {
+                showToast('کتابخانهٔ ارتباطی از هیچ‌یک از مسیرهای جایگزین بارگذاری نشد.', 'error');
+            } else {
+                window.addEventListener('sama-mqtt-library-ready', () => {
+                    if (window.mqtt) connectMqtt();
+                    else showToast('کتابخانهٔ ارتباطی از هیچ‌یک از مسیرهای جایگزین بارگذاری نشد.', 'error');
+                }, { once: true });
+            }
+
+            // Android Back may restore the page from the back-forward cache.
+            // The pageshow event is the primary recovery path for that case.
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted || navInProgress) recoverAfterClassReturn();
+            });
+
+            // Fallback for in-app browsers that suspend/resume WebView instead
+            // of dispatching a reliable BFCache pageshow event.
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden') {
+                    pageWasHidden = true;
+                    return;
+                }
+                if (document.visibilityState === 'visible') {
+                    if (pageWasHidden || navInProgress) {
+                        pageWasHidden = false;
+                        recoverAfterClassReturn();
+                    } else {
+                        ensureTeacherCacheFresh();
+                        if (mqttClient && mqttClient.connected) {
+                            mqttClient.subscribe(STATE_TOPIC, { qos: 1 });
+                        }
+                    }
+                }
+            });
+
+            window.addEventListener('focus', () => {
+                if (navInProgress || pageWasHidden) {
+                    pageWasHidden = false;
+                    recoverAfterClassReturn();
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+<!-- Persistent Whiteboard launcher; the Sama page remains loaded underneath. -->
+<button id="samaBoardLauncher" type="button" aria-label="باز کردن وایت‌برد" aria-controls="samaBoardOverlay">
+  <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <rect x="8" y="10" width="48" height="34" rx="5" stroke="currentColor" stroke-width="3"/>
+    <path d="M22 54h20M32 44v10M18 25l8 7 17-17" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M44 31h5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+  <span class="sama-board-launcher-label">ورود به وایت‌برد</span>
+</button>
+
+
+
+<script>
+(() => {
+  'use strict';
+  const launcher = document.getElementById('samaBoardLauncher');
+  const overlay = document.getElementById('samaBoardOverlay');
+  const frame = document.getElementById('samaBoardFrame');
+  const scene = document.getElementById('samaFlipScene');
+  const lift = document.getElementById('samaFlipLift');
+  const front = document.getElementById('samaFlipFront');
+  if (!launcher || !overlay || !frame || !scene || !lift || !front) return;
+
+  let flipped = false;
+  let busy = false;
+  let previousPageOverflow = null;
+  const boardUrl = '/board-shortcut/index.html?embedded=1';
+  const reduceMotion = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : { matches: false };
+
+  // Keep the embedded whiteboard locked to the exact tile viewport and
+  // remove page-level scrolling while retaining normal in-place controls.
+  function prepareBoardFrame() {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+
+      if (!doc.getElementById('sama-board-scrollbar-style')) {
+        const style = doc.createElement('style');
+        style.id = 'sama-board-scrollbar-style';
+        style.textContent = `
+          html, body {
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 0 !important;
+            max-height: 100% !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+          }
+          *, *::before, *::after {
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+            overscroll-behavior: none !important;
+          }
+          *::-webkit-scrollbar,
+          *::-webkit-scrollbar-button,
+          *::-webkit-scrollbar-thumb,
+          *::-webkit-scrollbar-track {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            background: transparent !important;
+          }
+        `;
+        (doc.head || doc.documentElement).appendChild(style);
+      }
+
+      // Allow Escape to return to the front even while the iframe has focus.
+      if (!doc.documentElement.dataset.samaEscapeReady) {
+        doc.documentElement.dataset.samaEscapeReady = '1';
+        doc.addEventListener('keydown', event => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            window.parent.postMessage('SAMA_BOARD_CLOSE', location.origin);
+          }
+        }, true);
+      }
+    } catch (_) {
+      // The flip control remains available if the embedded page is cross-origin.
+    }
+  }
+  frame.addEventListener('load', prepareBoardFrame);
+
+  function flipDuration() {
+    if (reduceMotion.matches) return 0;
+    const raw = parseFloat(getComputedStyle(scene).getPropertyValue('--sama-flip-ms'));
+    return Number.isFinite(raw) ? raw : 900;
+  }
+
+  function setFaces(showBack) {
+    front.toggleAttribute('inert', showBack);
+    front.setAttribute('aria-hidden', showBack ? 'true' : 'false');
+    overlay.toggleAttribute('inert', !showBack);
+    overlay.setAttribute('aria-hidden', showBack ? 'false' : 'true');
+    launcher.setAttribute('aria-expanded', showBack ? 'true' : 'false');
+  }
+
+  function flip(showBack) {
+    if (busy || flipped === showBack) return;
+    busy = true;
+    flipped = showBack;
+
+    const ms = flipDuration();
+    const root = document.documentElement;
+    const body = document.body;
+
+    // Keep the host page fixed for the entire time the back face is visible.
+    if (showBack) {
+      if (previousPageOverflow === null) {
+        previousPageOverflow = {
+          root: root.style.overflow,
+          body: body ? body.style.overflow : ''
+        };
+      }
+      root.style.overflow = 'hidden';
+      if (body) body.style.overflow = 'hidden';
+    }
+
+    lift.classList.remove('is-flipping');
+    void lift.offsetWidth;
+    if (ms > 0) lift.classList.add('is-flipping');
+
+    scene.classList.toggle('is-flipped', showBack);
+    setFaces(showBack);
+
+    window.setTimeout(() => {
+      lift.classList.remove('is-flipping');
+      if (!showBack && previousPageOverflow !== null) {
+        root.style.overflow = previousPageOverflow.root;
+        if (body) body.style.overflow = previousPageOverflow.body;
+        previousPageOverflow = null;
+      }
+      busy = false;
+    }, ms + 40);
+  }
+
+  function openBoard() {
+    if (busy || flipped) return;
+    if (!frame.getAttribute('src')) frame.setAttribute('src', boardUrl);
+    flip(true);
+  }
+
+  function closeBoard() {
+    if (busy || !flipped) return;
+    flip(false);
+    launcher.focus({ preventScroll: true });
+  }
+
+  launcher.setAttribute('aria-expanded', 'false');
+  launcher.addEventListener('click', () => {
+    if (flipped) closeBoard();
+    else openBoard();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && flipped) closeBoard();
+  });
+
+  window.addEventListener('message', event => {
+    if (event.origin === location.origin && event.data === 'SAMA_BOARD_CLOSE') closeBoard();
+  });
+})();
+</script>
+
+</body>
+</html>
